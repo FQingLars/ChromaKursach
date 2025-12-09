@@ -36,6 +36,7 @@ def get_files(url: str, folder: str = "Files"):
     if pdf_link:
         pdf_link = "https://rep.vsu.by/"+pdf_link
         title = title.replace(" ", "_")
+        title = title.replace(".", "")
 
         pdf_resp = requests.get(pdf_link)
         try:
