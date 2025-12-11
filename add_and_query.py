@@ -14,7 +14,7 @@ def add_data(path_to_pdf_file: str):
     with open("Texts/" + filename + ".txt", "w+") as file:
         file.write(text)
 
-    generator = EmbGen('all-MiniLM-L6-v2')
+    generator = EmbGen('intfloat/multilingual-e5-large')
 
     with open("Texts/" + filename + ".txt", "r") as file:
         generator.generate(file)
@@ -43,10 +43,17 @@ def query_data(query: str, results: int = 2):
     client = chromadb.PersistentClient(path="Databases/")
     collection = client.get_collection("Krutoy_Kursach")
 
-    result = collection.query(query_texts=query, n_results=results)
+    generator = EmbGen('intfloat/multilingual-e5-large')
+    generator.generate_text(query)
+    generator.save_embs("Embeddings/temp.npy")
+
+    embedding = np.load("Embeddings/temp.npy")
+
+    result = collection.query(query_embeddings=embedding, n_results=results)
 
     return result
 
 
 if __name__ == "__main__":
-    result = query_data("The Bible and the spiritual space of Russian word")
+    result = query_data("Russian word")
+    print(result["ids"])
